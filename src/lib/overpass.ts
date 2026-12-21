@@ -19,6 +19,7 @@ export interface OverpassResponse {
   version?: number;
   generator?: string;
   osm3s?: Record<string, unknown>;
+  remark?: string;
   elements: OverpassElement[];
 }
 
@@ -138,6 +139,12 @@ export async function runOverpassQuery(
       }
 
       const data = (await response.json()) as OverpassResponse;
+      if (data.remark && /runtime error/i.test(data.remark)) {
+        // Timeouts and memory limits come back as HTTP 200 with partial results.
+        throw new Error(
+          "The map service stopped before finishing this search, so results would be incomplete. Zoom in or try a simpler query.",
+        );
+      }
       const geojson = overpassToGeoJSON(data);
 
       return {
