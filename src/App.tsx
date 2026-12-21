@@ -1005,8 +1005,8 @@ function ScoutApp({ apiKey }: { apiKey: string }) {
           .replace(/[:T]/g, "-")
           .replace(/\..+$/, "");
         await exportFeatureCollection(collection, format, {
-          basename: `overpass-scout-${stamp}`,
-          documentName: `Overpass Scout export · ${collection.features.length.toLocaleString()} feature${
+          basename: `forbiddengis-${stamp}`,
+          documentName: `ForbiddenGIS export · ${collection.features.length.toLocaleString()} feature${
             collection.features.length === 1 ? "" : "s"
           }`,
           featureColors: effectiveFeatureColors,
