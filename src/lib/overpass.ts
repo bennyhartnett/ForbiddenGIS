@@ -44,6 +44,9 @@ const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
 const TAG_KEY_PATTERN = /^[A-Za-z0-9_:-]+$/;
 const DISALLOWED_VALUE_PATTERN = /[\[\]\{\}\(\);"'<>\n\r]/;
 
+/** A search error that trying another Overpass server won't fix. */
+class FatalSearchError extends Error {}
+
 export function parseTagFilter(input: string): ParsedTagFilter {
   const trimmed = input.trim();
 
@@ -131,7 +134,7 @@ export async function runOverpassQuery(
           lastError = new Error(friendlySearchError(response.status));
           continue;
         }
-        throw new Error(friendlySearchError(response.status));
+        throw new FatalSearchError(friendlySearchError(response.status));
       }
 
       const data = (await response.json()) as OverpassResponse;
@@ -144,6 +147,7 @@ export async function runOverpassQuery(
       };
     } catch (error) {
       if ((error as Error).name === "AbortError") throw error;
+      if (error instanceof FatalSearchError) throw error;
       lastError = error instanceof Error ? error : new Error(String(error));
       if (attempt >= OVERPASS_ENDPOINTS.length - 1) break;
     }
