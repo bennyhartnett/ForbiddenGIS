@@ -67,7 +67,7 @@ function sanitizeFilename(name: string): string {
     .replace(/[\\/:*?"<>|]+/g, "-")
     .replace(/\s+/g, "-")
     .replace(/^-+|-+$/g, "");
-  return cleaned || "overpass-scout-export";
+  return cleaned || "forbiddengis-export";
 }
 
 /* ---------------- KML conversion ---------------- */
@@ -115,7 +115,7 @@ export function featureCollectionToKml(
     "<Document>",
     `<name>${xmlEscape(documentName)}</name>`,
     `<description>${legendHtml}</description>`,
-    `<atom:author xmlns:atom="http://www.w3.org/2005/Atom"><atom:name>Overpass Scout View</atom:name></atom:author>`,
+    `<atom:author xmlns:atom="http://www.w3.org/2005/Atom"><atom:name>ForbiddenGIS</atom:name></atom:author>`,
     `<ExtendedData><Data name="featureCount"><value>${totalCount}</value></Data></ExtendedData>`,
     styles,
     folders,
