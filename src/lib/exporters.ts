@@ -276,7 +276,16 @@ function webHexToKmlColor(hex: string, opacity: number): string {
 
 /* ---------------- KMZ packaging (minimal STORE-method ZIP) ---------------- */
 
+/** ZIP entries store local time in MS-DOS date/time format. */
+function dosDateTime(when: Date): { time: number; date: number } {
+  return {
+    time: (when.getHours() << 11) | (when.getMinutes() << 5) | Math.floor(when.getSeconds() / 2),
+    date: ((when.getFullYear() - 1980) << 9) | ((when.getMonth() + 1) << 5) | when.getDate(),
+  };
+}
+
 async function kmlStringToKmzBlob(kml: string): Promise<Blob> {
+  const stamp = dosDateTime(new Date());
   const encoder = new TextEncoder();
   const filename = "doc.kml";
   const filenameBytes = encoder.encode(filename);
@@ -290,8 +299,8 @@ async function kmlStringToKmzBlob(kml: string): Promise<Blob> {
   lhv.setUint16(4, 20, true);
   lhv.setUint16(6, 0, true);
   lhv.setUint16(8, 0, true);
-  lhv.setUint16(10, 0, true);
-  lhv.setUint16(12, 0, true);
+  lhv.setUint16(10, stamp.time, true);
+  lhv.setUint16(12, stamp.date, true);
   lhv.setUint32(14, crc, true);
   lhv.setUint32(18, size, true);
   lhv.setUint32(22, size, true);
@@ -308,8 +317,8 @@ async function kmlStringToKmzBlob(kml: string): Promise<Blob> {
   cdv.setUint16(6, 20, true);
   cdv.setUint16(8, 0, true);
   cdv.setUint16(10, 0, true);
-  cdv.setUint16(12, 0, true);
-  cdv.setUint16(14, 0, true);
+  cdv.setUint16(12, stamp.time, true);
+  cdv.setUint16(14, stamp.date, true);
   cdv.setUint32(16, crc, true);
   cdv.setUint32(20, size, true);
   cdv.setUint32(24, size, true);
