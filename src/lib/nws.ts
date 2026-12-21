@@ -43,7 +43,13 @@ export async function fetchNwsStationsInBBox(
     return emptyCollection();
   }
 
-  const data = (await response.json()) as NwsStationCollection;
+  let data: NwsStationCollection;
+  try {
+    data = (await response.json()) as NwsStationCollection;
+  } catch (error) {
+    if ((error as Error).name === "AbortError") throw error;
+    return emptyCollection();
+  }
   const features: GeoJSONFeature[] = [];
 
   for (const station of data.features ?? []) {
